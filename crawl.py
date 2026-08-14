@@ -1,4 +1,4 @@
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit,urljoin
 from bs4 import BeautifulSoup, Tag
 
 def normalize_url(url: str) -> str:
@@ -19,6 +19,40 @@ def get_first_paragraph_from_html(html: str) -> str:
     if not first_p:
         first_p = soup.find('p')
     return first_p.get_text(strip=True) if isinstance(first_p, Tag) else ""
+
+def get_urls_from_html(html: str, base_url: str) -> list[str]:
+    res = []
+    soup = BeautifulSoup(html, 'html.parser')
+    anchors = soup.find_all('a')
+
+    for anchor in anchors:
+        if not isinstance(anchor, Tag):
+            continue
+        href = anchor.get('href')
+        if isinstance(href,str) and href:
+            try:
+                absolute_url = urljoin(base_url, href)
+                res.append(absolute_url)
+            except Exception as e:
+                print(f"{str(e)}: {href}")
+    return res
+
+def get_images_from_html(html, base_url):
+    image_urls = []
+    soup = BeautifulSoup(html, 'html.parser')
+    images = soup.find_all('img')
+    for img in images:
+        if not isinstance(img, Tag):
+            continue
+        src = img.get('src')
+        if isinstance(src,str) and src:
+            try:
+                absolute_url = urljoin(base_url, src)
+                image_urls.append(absolute_url)
+            except Exception as e:
+                print(f"{str(e)}: {src}")
+    return image_urls
+
 
 
 
