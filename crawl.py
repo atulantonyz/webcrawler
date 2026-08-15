@@ -1,6 +1,16 @@
 from urllib.parse import urlsplit,urljoin
 from bs4 import BeautifulSoup, Tag
 
+from typing import TypedDict
+
+
+class PageData(TypedDict):
+    url: str
+    heading: str
+    first_paragraph: str
+    outgoing_links: list[str]
+    image_urls: list[str]
+
 def normalize_url(url: str) -> str:
     o = urlsplit(url)
     return o.netloc+o.path.rstrip("/")
@@ -53,7 +63,20 @@ def get_images_from_html(html, base_url):
                 print(f"{str(e)}: {src}")
     return image_urls
 
+def extract_page_data(html: str, page_url: str) -> PageData:
+    heading = get_heading_from_html(html)
+    first_paragraph = get_first_paragraph_from_html(html)
+    outgoing_links = get_urls_from_html(html, page_url)
+    image_urls = get_images_from_html(html, page_url)
+    return {
+            "url" : page_url,
+            "heading" : heading,
+            "first_paragraph" : first_paragraph,
+            "outgoing_links" : outgoing_links,
+            "image_urls" : image_urls
+    }
 
+    
 
 
 
