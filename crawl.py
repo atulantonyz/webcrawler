@@ -2,6 +2,7 @@ from urllib.parse import urlsplit,urljoin
 from bs4 import BeautifulSoup, Tag
 
 from typing import TypedDict
+import requests
 
 
 class PageData(TypedDict):
@@ -76,7 +77,18 @@ def extract_page_data(html: str, page_url: str) -> PageData:
             "image_urls" : image_urls
     }
 
-    
+def get_html(url: str) -> str:    
+    try:
+        response = requests.get(url, headers={"User-agent": "BootCrawler/1.0"})
+    except Exception as e:
+        raise Exception(f"network error while fetching {url}: {e}")
+    if response.status_code > 399:
+        raise Exception(f"got HTTP error: {response.status_code} {response.reason}")
+    content_type = response.headers.get("content-type", "")
+    if "text/html" not in content_type:
+        raise Exception(f"got not-HTML response: {content_type}")
+
+    return response.text
 
 
 
