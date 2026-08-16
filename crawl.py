@@ -1,7 +1,7 @@
 from urllib.parse import urlsplit,urljoin
 from bs4 import BeautifulSoup, Tag
 
-from typing import TypedDict
+from typing import TypedDict,Union
 import requests
 
 
@@ -90,5 +90,22 @@ def get_html(url: str) -> str:
 
     return response.text
 
-
+def crawl_page(base_url: str,
+               current_url: str,
+               page_data: Union[dict[str, PageData],None] = None):
+    print(f"crawling {current_url} with base: {base_url}")
+    if not current_url.startswith(base_url):
+        return
+    if page_data is None:
+        page_data = {}
+    normalized_url = normalize_url(current_url)
+    if normalized_url in page_data:
+        return
+    html = get_html(current_url)
+    data = extract_page_data(html, current_url)
+    page_data[normalized_url] = data
+    for url in data["outgoing_links"]:
+        crawl_page(base_url, url, page_data)
+    
+    
 

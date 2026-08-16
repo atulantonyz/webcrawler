@@ -1,5 +1,5 @@
 import sys
-from crawl import get_html
+from crawl import crawl_page
 
 def main():
     if len(sys.argv) < 2:
@@ -10,14 +10,19 @@ def main():
         sys.exit(1)
     base_url = sys.argv[1]
     print(f"starting crawl of: {base_url}")
-    
+    page_data = {}
     try:
-        html = get_html(base_url)
+        crawl_page(base_url,base_url,page_data)
     except Exception as e:
-        print(f"Error fetching HTML from {base_url}: {str(e)}")
+        print(f"Error while crawling {base_url}: {str(e)}")
         sys.exit(1)
 
-    print(html)
+    print(f"Number of pages found: {len(page_data)}")
+    for page in page_data:
+        print(f"page url: {page}")
+        print(page_data[page])
+        print()
+
 
     sys.exit(0)
 
