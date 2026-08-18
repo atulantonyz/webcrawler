@@ -1,13 +1,15 @@
-import asyncio as asyncio
-import aiohttp as aiohttp
+import asyncio
+import aiohttp
+from typing import Union
 from urllib.parse import urlsplit
+
 from crawl import (
     normalize_url,
     PageData,
     extract_page_data,
     get_urls_from_html,
 )
-from typing import Union
+
 class AsyncCrawler:
     def __init__(self, base_url: str, max_concurrency: int, max_pages: int ) -> None:
         self.base_url:str = base_url
@@ -30,7 +32,7 @@ class AsyncCrawler:
         if self.session is not None:
             await self.session.close()
 
-    async def add_page_visit(self, normalized_url):
+    async def add_page_visit(self, normalized_url) -> bool:
         async with self.lock:
             if self.should_stop:
                 return False
@@ -42,7 +44,7 @@ class AsyncCrawler:
                 return False
             return normalized_url not in self.page_data
 
-    async def get_html(self, url):
+    async def get_html(self, url) -> Union[str,None]:
         if self.session is None:
             return None
         try:
@@ -97,7 +99,7 @@ class AsyncCrawler:
 
         await asyncio.gather(*tasks, return_exceptions=True)
 
-    async def crawl(self):
+    async def crawl(self) -> dict[str,PageData]:
         await self.crawl_page(self.base_url)
         return self.page_data
 

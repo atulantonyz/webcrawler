@@ -1,7 +1,8 @@
 import sys
 import asyncio
-from async_crawl import crawl_site_async
 import time
+from async_crawl import crawl_site_async
+from json_report import write_json_report
 
 async def main():
     args = sys.argv
@@ -29,10 +30,10 @@ async def main():
     page_data = await crawl_site_async(base_url, max_concurrency, max_pages)
     end_time = time.perf_counter()
     execution_time = end_time - start_time
-    print(f"Program executed in {execution_time:.6f} seconds")
+    print(f"Finished crawling in {execution_time:.6f} seconds")
+    
     print(f"Number of pages found: {len(page_data)}")
-    for page in page_data.values():
-        print(f"- {page['url']}: {len(page['outgoing_links'])} outgoing links")
+    write_json_report(page_data)
 
     sys.exit(0)
 
